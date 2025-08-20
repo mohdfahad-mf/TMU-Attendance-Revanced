@@ -1,0 +1,232 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Login</title>
+    <link rel="preconnect" href="https://fonts.gstatic.com" />
+    <link
+      rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/css/all.min.css"
+    />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;500;600&display=swap"
+      rel="stylesheet"
+    />
+    <style media="screen">
+      * {
+        padding: 0;
+        margin: 0;
+        box-sizing: border-box;
+      }
+      body {
+        background-color: #080710;
+        overflow: hidden; /* Prevent scrolling */
+      }
+      .background {
+        background: linear-gradient(180deg, #0b45667a, #2f5e1675) !important;
+        position: fixed;
+        width: 100vw;
+        height: 100vh;
+        overflow: hidden;
+        z-index: -1;
+      }
+      form {
+        height: auto;
+        width: 90%;
+        max-width: 400px;
+        background-color: rgba(255, 255, 255, 0.13);
+        position: absolute; 
+        transform: translate(-50%, -50%);
+        top: 50%;
+        left: 50%;
+        border-radius: 10px;
+        backdrop-filter: blur(10px);
+        border: 2px solid rgba(255, 255, 255, 0.1);
+        box-shadow: 0 0 40px rgba(8, 7, 16, 0.6);
+        padding: 50px 35px;
+        z-index: 1;
+      }
+      form * {
+        font-family: "Poppins", sans-serif;
+        color: #ffffff;
+        letter-spacing: 0.5px;
+        outline: none;
+        border: none;
+      }
+      form h3 {
+        font-size: 32px;
+        font-weight: 500;
+        line-height: 42px;
+        text-align: center;
+      }
+      form h5 {
+        font-size: 16px;
+        text-align: center;
+        margin: 10px 0;
+      }
+      label {
+        display: block;
+        margin-top: 30px;
+        font-size: 16px;
+        font-weight: 500;
+      }
+      input {
+        display: block;
+        height: 50px;
+        width: 100%;
+        background-color: rgba(255, 255, 255, 0.07);
+        border-radius: 3px;
+        padding: 0 10px;
+        margin-top: 8px;
+        font-size: 14px;
+        font-weight: 300;
+      }
+      ::placeholder {
+        color: #e5e5e5;
+      }
+      button {
+        margin-top: 50px;
+        width: 100%;
+        background-color: #ffffff;
+        color: #080710;
+        padding: 15px 0;
+        font-size: 18px;
+        font-weight: 600;
+        border-radius: 5px;
+        cursor: pointer;
+        transition: background-color 0.3s, color 0.3s;
+      }
+      button:hover {
+        background-color: #e0e0e0;
+      }
+      button:disabled {
+        background-color: #a0a0a0;
+        cursor: not-allowed;
+      }
+      .password-input {
+        position: relative;
+      }
+      .password-input i {
+        position: absolute;
+        top: 50%;
+        right: 10px;
+        transform: translateY(-50%);
+        cursor: pointer;
+        transition: color 0.5s;
+      }
+      .loading-bar-container {
+        width: 100%;
+        height: 8px;
+        background-color: rgba(255, 255, 255, 0.2);
+        border-radius: 4px;
+        margin-top: 50px;
+        overflow: hidden;
+      }
+      .loading-bar {
+        width: 40%;
+        height: 100%;
+        background-color: #ffffff;
+        border-radius: 4px;
+        animation: slide 2s infinite linear;
+      }
+      @keyframes slide {
+        0% {
+          transform: translateX(-150%);
+        }
+        100% {
+          transform: translateX(350%);
+        }
+      }
+      #errorMessage {
+        color: #ff9999;
+        text-align: center;
+        margin-top: 15px;
+        height: 20px;
+        font-weight: 500;
+      }
+    </style>
+</head>
+<body>
+  <div class="background"></div>
+  <form id="loginForm">
+    <h3>TMU Attendance</h3>
+    <h5>"Track your attendance like a pro!"</h5>
+    <label for="username">Enrollment number:</label>
+    <input type="text" id="username" name="username" required oninput="this.value = this.value.toUpperCase()">
+    <label for="password">Password:</label>
+    <div class="password-input">
+      <input type="password" id="password" name="password" required />
+      <i class="fas fa-lock" id="password-icon" style="visibility:hidden;" onclick="togglePassword()"></i>
+    </div>
+    <button type="submit" id="loginButton">Login</button>
+    <div id="loadingBarContainer" class="loading-bar-container" style="display: none;">
+        <div class="loading-bar"></div>
+    </div>
+    <div id="errorMessage"></div>
+  </form>
+
+<script>
+  // Script for password visibility toggle
+  document.getElementById('password').addEventListener('input', function() {
+    var passwordValue = document.getElementById('password').value;
+    document.getElementById('password-icon').style.visibility = passwordValue.length > 0 ? 'visible' : 'hidden';
+  });
+
+  function togglePassword() {
+    var passwordInput = document.getElementById('password');
+    var passwordIcon = document.getElementById('password-icon');
+    if (passwordInput.type === 'password') {
+      passwordInput.type = 'text';
+      passwordIcon.classList.remove('fa-lock');
+      passwordIcon.classList.add('fa-unlock');
+      passwordIcon.style.color = 'green';
+    } else {
+      passwordInput.type = 'password';
+      passwordIcon.classList.remove('fa-unlock');
+      passwordIcon.classList.add('fa-lock');
+      passwordIcon.style.color = 'red';
+        setTimeout(() => {
+          passwordIcon.style.color = '';
+        }, 500);
+    }
+  }
+
+  // Script for form submission and loading bar
+  const loginForm = document.getElementById('loginForm');
+  const loginButton = document.getElementById('loginButton');
+  const loadingBarContainer = document.getElementById('loadingBarContainer');
+  const errorMessageDiv = document.getElementById('errorMessage');
+
+  loginForm.addEventListener('submit', async function(event) {
+      event.preventDefault();
+
+      errorMessageDiv.textContent = '';
+      loginButton.style.display = 'none';
+      loadingBarContainer.style.display = 'block';
+
+      const formData = new FormData(loginForm);
+
+      try {
+          const response = await fetch('/login', {
+              method: 'POST',
+              body: formData
+          });
+
+          if (response.ok && response.redirected) {
+              window.location.href = response.url;
+          } else {
+              const errorData = await response.json();
+              errorMessageDiv.textContent = errorData.detail || `Error: ${response.statusText}`;
+              loginButton.style.display = 'block';
+              loadingBarContainer.style.display = 'none';
+          }
+      } catch (error) {
+          errorMessageDiv.textContent = 'Network error. Please check your connection.';
+          loginButton.style.display = 'block';
+          loadingBarContainer.style.display = 'none';
+      }
+  });
+</script>
+
+</body>
+</html>

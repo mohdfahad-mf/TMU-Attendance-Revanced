@@ -1,0 +1,1122 @@
+<html>
+    <head>
+        <title>Attendance</title>
+        <style>
+            body {
+                font-family: "Arial", sans-serif;
+                margin: 0;
+                padding: 20px;
+                background: linear-gradient(135deg, #0d0f12fa, #1a1c22f6);
+                display: flex;
+                justify-content: center;
+                align-items: center;
+                height: 95vh;
+                overflow: hidden;
+            }
+
+            .background {
+                position: absolute;
+                width: 100vw;
+                height: 120vh;
+                overflow: hidden;
+                background: linear-gradient(
+                    180deg,
+                    #0b45667a,
+                    #2f5e1675
+                ) !important;
+            }
+
+            .shape {
+                position: absolute;
+                border-radius: 50%;
+                opacity: 0.7;
+                animation: animate 5s infinite alternate;
+            }
+
+            @keyframes animate {
+                0% {
+                    transform: scale(25);
+                }
+
+                100% {
+                    transform: scale(5);
+                }
+            }
+
+            .table-container {
+                width: 100%;
+                max-width: 850px;
+                background-color: rgba(255, 255, 255, 0.1);
+                border-radius: 15px;
+                padding: 20px;
+                box-shadow: 0 4px 20px rgba(0, 0, 0, 0.5);
+                backdrop-filter: blur(50px);
+                overflow: hidden;
+            }
+
+            .animated-table {
+                width: 100%;
+                border-collapse: collapse;
+                margin: 20px 0;
+                border-radius: 8px;
+                table-layout: fixed;
+            }
+
+            @keyframes fadeIn {
+                from {
+                    opacity: 0;
+                    transform: translateY(-20px);
+                }
+
+                to {
+                    opacity: 1;
+                    transform: translateY(0);
+                }
+            }
+
+            @keyframes fadeInRow {
+                from {
+                    opacity: 0;
+                    transform: translateY(-20px);
+                }
+
+                to {
+                    opacity: 1;
+                    transform: translateY(0);
+                }
+            }
+
+            @keyframes slideIn {
+                from {
+                    opacity: 0;
+                    transform: translateX(-100px);
+                }
+
+                to {
+                    opacity: 1;
+                    transform: translateX(0);
+                }
+            }
+
+            .animated-table th,
+            .animated-table td {
+                padding: 15px;
+                text-align: center;
+                border-bottom: 2px solid rgba(255, 255, 255, 0.2);
+                position: relative;
+                color: #ffffff;
+                vertical-align: middle;
+            }
+
+            .animated-table th:nth-child(1),
+            .animated-table td:nth-child(1) {
+                width: 10%;
+            }
+
+            .animated-table th:nth-child(2),
+            .animated-table td:nth-child(2) {
+                width: 40%;
+                white-space: normal;
+                word-wrap: break-word;
+                word-break: break-word;
+                min-height: 60px;
+                text-align: left;
+            }
+
+            .animated-table th:nth-child(3),
+            .animated-table td:nth-child(3),
+            .animated-table th:nth-child(4),
+            .animated-table td:nth-child(4),
+            .animated-table th:nth-child(5),
+            .animated-table td:nth-child(5) {
+                width: 12%;
+            }
+
+            .animated-table th:nth-child(6),
+            .animated-table td:nth-child(6) {
+                width: 14%;
+            }
+
+            .animated-table tr {
+                opacity: 0;
+                animation: slideIn 0.5s forwards;
+                animation-delay: calc(1s * var(--row-index));
+            }
+
+            .animated-table tr:hover {
+                background-color: rgba(255, 255, 255, 0.2);
+                transition: background-color 0.3s ease;
+            }
+
+            @media (max-width: 768px) {
+                .animated-table {
+                    font-size: 14px;
+                }
+            }
+
+            @media (max-width: 480px) {
+                .animated-table {
+                    font-size: 12px;
+                }
+            }
+
+            .top-right-button {
+                position: absolute;
+                top: 10px;
+                right: 10px;
+                padding: 10px 15px;
+                background-color: transparent;
+                background-color: rgba(0, 0, 0, 0.12);
+                color: white;
+                border: none;
+                border-radius: 5px;
+                cursor: pointer;
+                text-decoration: none;
+                font-size: 14px;
+                backdrop-filter: blur(10px);
+            }
+
+            .top-right-button:hover {
+                background-color: rgba(0, 0, 0, 0.6);
+            }
+
+            @media screen and (max-width: 768px),
+                screen and (max-height: 600px) {
+                body {
+                    padding: 10px;
+                    height: auto;
+                    min-height: 100vh;
+                }
+
+                .table-container {
+                    padding: 10px;
+                    margin: 10px;
+                    width: calc(100% - 20px);
+                    max-height: 90vh;
+                    overflow-y: auto;
+                }
+
+                .animated-table {
+                    font-size: 14px;
+                }
+
+                .animated-table th,
+                .animated-table td {
+                    padding: 8px;
+                    font-size: 14px;
+                }
+
+                .User h1 {
+                    font-size: 18px;
+                    flex-direction: column;
+                    align-items: flex-start;
+                }
+
+                #date-time {
+                    font-size: 14px;
+                    margin-top: 5px;
+                }
+
+                @media (orientation: landscape) {
+                    body {
+                        height: auto;
+                    }
+
+                    .table-container {
+                        margin: 5px;
+                        max-height: 85vh;
+                    }
+
+                    .animated-table th,
+                    .animated-table td {
+                        padding: 6px;
+                        font-size: 13px;
+                    }
+                }
+            }
+        </style>
+    </head>
+
+    <body>
+        <div class="background"></div>
+        <!-- <a href="#" class="top-right-button" onclick="history.back()">Logout</a> -->
+        <a
+            href="#"
+            class="top-right-button"
+            onclick="history.back(); return false;"
+            >Logout</a
+        >
+
+        <div class="table-container">
+            <div
+                class="User name"
+                style="animation: fadeIn 1s forwards; opacity: 0"
+            >
+                <h1
+                    style="
+                        color: white;
+                        font-style: italic;
+                        animation: fadeIn 1s forwards;
+                        opacity: 0;
+                        animation-delay: 0.1s;
+                        display: flex;
+                        justify-content: space-between;
+                    "
+                >
+                    Welcome, {{ user_name.title() }}
+                    <span id="date-time" style="font-size: 18px"></span>
+                </h1>
+                <script>
+                    const dateTimeSpan = document.getElementById("date-time");
+                    const date = new Date();
+                    const day = date.getDate().toString().padStart(2, "0");
+                    const month = date.toLocaleString("default", {
+                        month: "short",
+                    });
+                    const dayName = date.toLocaleString("default", {
+                        weekday: "long",
+                    });
+                    const hours = date.getHours();
+                    const ampm = hours >= 12 ? "PM" : "AM";
+                    const hours12 = hours % 12 === 0 ? 12 : hours % 12;
+                    const minutes = date
+                        .getMinutes()
+                        .toString()
+                        .padStart(2, "0");
+                    dateTimeSpan.textContent = `${dayName}, ${day} ${month.substring(0, 3)}, ${hours12}:${minutes} ${ampm}`;
+                </script>
+            </div>
+            <div>
+                <div>
+                    <table class="animated-table">
+                        <thead>
+                            <tr>
+                                <th>Sr. No</th>
+                                <th>Course</th>
+                                <th>Present</th>
+                                <th>Absent</th>
+                                <th>Total</th>
+
+                                <th>Percentage</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for row in rows %}
+                            <tr>
+                                <td>{{ row[0] }}</td>
+                                <td
+                                    style="
+                                        font-size: 17.5px;
+                                        text-align: left;
+                                        cursor: pointer;
+                                        transition: background-color 0.3s ease;
+                                    "
+                                    onclick="attendanceCalculatorModal('{{ row[1] }}')"
+                                    onmouseover="this.style.color='#0000FF'"
+                                    onmouseout="this.style.color='#FFFFFF'"
+                                >
+                                    {{ row[1].title() }}
+                                </td>
+                                <td
+                                    onclick="showDetailedPresentAttendance('{{ row[1] }}')"
+                                    style="
+                                        cursor: pointer;
+                                        transition: background-color 0.3s ease;
+                                    "
+                                    onmouseover="this.style.color='#0000FF'"
+                                    onmouseout="this.style.color='#FFFFFF'"
+                                >
+                                    {{ row[2] }}
+                                </td>
+
+                                <td
+                                    onclick="showDetailedAbsentAttendance('{{ row[1] }}')"
+                                    style="
+                                        cursor: pointer;
+                                        transition: background-color 0.3s ease;
+                                    "
+                                    onmouseover="this.style.color='#0000FF'"
+                                    onmouseout="this.style.color='#FFFFFF'"
+                                >
+                                    {{ row[3] }}
+                                </td>
+
+                                <td
+                                    onclick="showDetailedAttendance('{{ row[1] }}')"
+                                    style="
+                                        cursor: pointer;
+                                        transition: background-color 0.3s ease;
+                                    "
+                                    onmouseover="this.style.color='#0000FF'"
+                                    onmouseout="this.style.color='#FFFFFF'"
+                                >
+                                    {{ row[4] }}
+                                </td>
+
+                                {% set percentage_str = row[5] | replace('%', '') %}
+                                {% if percentage_str and percentage_str != 'N/A' %}
+                                    {% set percentage = percentage_str | int %}
+                                    <td
+                                        onclick="attendanceCalculatorModal('{{ row[1] }}')"
+                                        style="background-color:
+                                    {% if percentage >= 75 %}#008000{% elif percentage >= 60 %}#FFD700{% else %}#FF0000{% endif %};
+                                    color: #000000;
+                                    font-weight: bold;
+                                    border-radius: 5px;
+                                    padding: 5px;
+                                    box-shadow: 0 0 10px rgba(0, 0, 0, 0.1);
+                                    cursor: pointer;"
+                                        onmouseover="this.style.color='#0000FF'"
+                                        onmouseout="this.style.color='#000000'"
+                                    >
+                                        {{ row[5] }}
+                                    </td>
+                                {% else %}
+                                    <td style="background-color: #6c757d; color: white; font-weight: bold; border-radius: 5px; padding: 5px;">
+                                        {{ row[5] }}
+                                    </td>
+                                {% endif %}
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- Modal -->
+        <div
+            id="detailedModal"
+            style="
+                display: none;
+                position: fixed;
+                z-index: 10;
+                left: 0;
+                top: 0;
+                width: 100%;
+                height: 100%;
+                overflow: auto;
+                background-color: rgb(0, 0, 0);
+                background-color: rgba(0, 0, 0, 0.4);
+            "
+        >
+            <div
+                style="
+                    background-color: #fefefe9c;
+                    margin: 2% auto;
+                    padding: 20px;
+                    border: 1px solid #b5b0b0;
+                    width: 85%;
+                    max-width: 800px;
+                    backdrop-filter: blur(75px);
+                "
+            >
+                <span
+                    onclick="closeModal()"
+                    style="
+                        color: #454343;
+                        float: right;
+                        font-size: 32px;
+                        font-weight: bold;
+                        cursor: pointer;
+                        padding: 0 10px;
+                    "
+                    onmouseover="this.style.color='#FF0000'"
+                    onmouseout="this.style.color='#454343'"
+                    >&times;</span
+                >
+                <h2
+                    id="modalTitle"
+                    style="
+                        text-align: center;
+                        font-size: clamp(22px, 5vw, 28px);
+                    "
+                ></h2>
+                <div>
+                    <table class="animated-table" style="width: 100%">
+                        <thead>
+                            <tr>
+                                <th
+                                    style="
+                                        color: black;
+                                        padding: 12px;
+                                        font-size: clamp(16px, 4vw, 20px);
+                                        white-space: nowrap;
+                                    "
+                                >
+                                    Sr. No
+                                </th>
+                                <th
+                                    style="
+                                        color: black;
+                                        padding: 12px;
+                                        font-size: clamp(16px, 4vw, 20px);
+                                        white-space: nowrap;
+                                    "
+                                >
+                                    Date
+                                </th>
+                                <th
+                                    style="
+                                        color: black;
+                                        padding: 12px;
+                                        font-size: clamp(16px, 4vw, 20px);
+                                        white-space: nowrap;
+                                    "
+                                >
+                                    Lecture
+                                </th>
+                                <th
+                                    style="
+                                        color: black;
+                                        padding: 12px;
+                                        font-size: clamp(16px, 4vw, 20px);
+                                        white-space: nowrap;
+                                    "
+                                >
+                                    Status
+                                </th>
+                                <th
+                                    style="
+                                        color: black;
+                                        padding: 12px;
+                                        font-size: clamp(16px, 4vw, 20px);
+                                        white-space: nowrap;
+                                    "
+                                >
+                                    Faculty
+                                </th>
+                            </tr>
+                        </thead>
+                        <tbody id="detailedAttendanceBody"></tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+        <!-- Loading Spinner -->
+        <div
+            id="loadingSpinner"
+            style="
+                display: none;
+                position: fixed;
+                z-index: 1;
+                left: 0;
+                top: 0;
+                width: 100%;
+                height: 100%;
+                overflow: auto;
+                background-color: rgb(0, 0, 0);
+                background-color: rgba(0, 0, 0, 0.4);
+            "
+        >
+            <div
+                style="
+                    background-color: #fefefe;
+                    margin: 15% auto;
+                    padding: 20px;
+                    border: 1px solid #888;
+                    width: 80%;
+                    max-width: 300px;
+                    text-align: center;
+                "
+            >
+                <div class="spinner-border" role="status">
+                    <span class="sr-only">Loading...</span>
+                </div>
+            </div>
+        </div>
+
+        <script>
+            function showDetailedAttendance(courseName) {
+                const modal = document.getElementById("detailedModal");
+                const modalTitle = document.getElementById("modalTitle");
+                const tableBody = document.getElementById(
+                    "detailedAttendanceBody",
+                );
+                const loadingSpinner =
+                    document.getElementById("loadingSpinner");
+
+                modalTitle.textContent = `${courseName}`;
+                modal.style.display = "block";
+                loadingSpinner.style.display = "block";
+                tableBody.innerHTML = "";
+
+                fetch(`/detailed-attendance/${encodeURIComponent(courseName)}`)
+                    .then((response) => response.json())
+                    .then((data) => {
+                        loadingSpinner.style.display = "none";
+                        if (data.data) {
+                            data.data.forEach((row) => {
+                                // Convert lecture_date to Date object and get day name
+                                const date = new Date(row.lecture_date);
+                                const dayName = date.toLocaleDateString(
+                                    "en-US",
+                                    { weekday: "long" },
+                                );
+                                const formattedDate = `${row.lecture_date}, ${dayName}`;
+
+                                const tr = document.createElement("tr");
+                                tr.innerHTML = `
+                                <td style="color: black;">${row.sl_no}</td>
+                                <td style="color: black; text-align: left;">${formattedDate}</td>
+                                <td style="color: black;">${row.hour}</td>
+                                <td style="color: black; background-color: ${row.attendance_status === "P" ? "#3E8E41" : "#FF0000"}; font-weight: bold;">${row.attendance_status}</td>
+                                <td style="color: black; font-size: 18px;">${row.marked_by
+                                    .split(" ")
+                                    .map(
+                                        (word) =>
+                                            word.charAt(0).toUpperCase() +
+                                            word.slice(1).toLowerCase(),
+                                    )
+                                    .join(" ")}</td>
+                            `;
+                                tableBody.appendChild(tr);
+                            });
+                        }
+                    })
+                    .catch((error) => {
+                        loadingSpinner.style.display = "none";
+                        console.error("Error:", error);
+                        tableBody.innerHTML =
+                            '<tr><td colspan="6" style="color: black;">Error loading detailed attendance</td></tr>';
+                    });
+            }
+
+            function closeModal() {
+                const modal = document.getElementById("detailedModal");
+                modal.style.display = "none";
+            }
+
+            window.onclick = function (event) {
+                const modal = document.getElementById("detailedModal");
+                if (event.target == modal) {
+                    modal.style.display = "none";
+                }
+            };
+
+            function showDetailedAbsentAttendance(courseName) {
+                const modal = document.getElementById("detailedModal");
+                const modalTitle = document.getElementById("modalTitle");
+                const tableBody = document.getElementById(
+                    "detailedAttendanceBody",
+                );
+                const loadingSpinner =
+                    document.getElementById("loadingSpinner");
+
+                modalTitle.textContent = `${courseName}`;
+                modal.style.display = "block";
+                loadingSpinner.style.display = "block";
+                tableBody.innerHTML = "";
+
+                fetch(`/detailed-attendance/${encodeURIComponent(courseName)}`)
+                    .then((response) => response.json())
+                    .then((data) => {
+                        loadingSpinner.style.display = "none";
+                        if (data.data) {
+                            data.data
+                                .filter((row) => row.attendance_status !== "P")
+                                .forEach((row) => {
+                                    // Convert lecture_date to Date object and get day name
+                                    const date = new Date(row.lecture_date);
+                                    const dayName = date.toLocaleDateString(
+                                        "en-US",
+                                        { weekday: "long" },
+                                    );
+                                    const formattedDate = `${row.lecture_date}, ${dayName}`;
+
+                                    const tr = document.createElement("tr");
+                                    tr.innerHTML = `
+                        <td style="color: black;">${row.sl_no}</td>
+                        <td style="color: black; text-align: left;">${formattedDate}</td>
+                        <td style="color: black;">${row.hour}</td>
+                        <td style="color: black; background-color: ${row.attendance_status === "P" ? "#3E8E41" : "#FF0000"}; font-weight: bold;">${row.attendance_status}</td>
+                        <td style="color: black; font-size: 18px;">${row.marked_by
+                            .split(" ")
+                            .map(
+                                (word) =>
+                                    word.charAt(0).toUpperCase() +
+                                    word.slice(1).toLowerCase(),
+                            )
+                            .join(" ")}</td>
+                    `;
+                                    tableBody.appendChild(tr);
+                                });
+                        }
+                    })
+                    .catch((error) => {
+                        loadingSpinner.style.display = "none";
+                        console.error("Error:", error);
+                        tableBody.innerHTML =
+                            '<tr><td colspan="6" style="color: black;">Error loading detailed attendance</td></tr>';
+                    });
+            }
+
+            function showDetailedPresentAttendance(courseName) {
+                const modal = document.getElementById("detailedModal");
+                const modalTitle = document.getElementById("modalTitle");
+                const tableBody = document.getElementById(
+                    "detailedAttendanceBody",
+                );
+                const loadingSpinner =
+                    document.getElementById("loadingSpinner");
+
+                modalTitle.textContent = `${courseName}`;
+                modal.style.display = "block";
+                loadingSpinner.style.display = "block";
+                tableBody.innerHTML = "";
+
+                fetch(`/detailed-attendance/${encodeURIComponent(courseName)}`)
+                    .then((response) => response.json())
+                    .then((data) => {
+                        loadingSpinner.style.display = "none";
+                        if (data.data) {
+                            data.data
+                                .filter((row) => row.attendance_status == "P")
+                                .forEach((row) => {
+                                    // Convert lecture_date to Date object and get day name
+                                    const date = new Date(row.lecture_date);
+                                    const dayName = date.toLocaleDateString(
+                                        "en-US",
+                                        { weekday: "long" },
+                                    );
+                                    const formattedDate = `${row.lecture_date}, ${dayName}`;
+
+                                    const tr = document.createElement("tr");
+                                    tr.innerHTML = `
+                        <td style="color: black;">${row.sl_no}</td>
+                        <td style="color: black; text-align: left;">${formattedDate}</td>
+                        <td style="color: black;">${row.hour}</td>
+                        <td style="color: black; background-color: ${row.attendance_status === "P" ? "#3E8E41" : "#FF0000"}; font-weight: bold;">${row.attendance_status}</td>
+                        <td style="color: black; font-size: 18px;">${row.marked_by
+                            .split(" ")
+                            .map(
+                                (word) =>
+                                    word.charAt(0).toUpperCase() +
+                                    word.slice(1).toLowerCase(),
+                            )
+                            .join(" ")}</td>
+                    `;
+                                    tableBody.appendChild(tr);
+                                });
+                        }
+                    })
+                    .catch((error) => {
+                        loadingSpinner.style.display = "none";
+                        console.error("Error:", error);
+                        tableBody.innerHTML =
+                            '<tr><td colspan="6" style="color: black;">Error loading detailed attendance</td></tr>';
+                    });
+            }
+        </script>
+
+        <!-- Add this modal right after the existing detailed modal -->
+        <style>
+            .attendance-modal-overlay {
+                position: fixed;
+                z-index: 1000;
+                left: 0;
+                top: 0;
+                width: 100%;
+                height: 100%;
+                background-color: rgba(0, 0, 0, 0.5);
+                display: none;
+                justify-content: center;
+                align-items: center;
+                font-family: "Arial", sans-serif;
+            }
+
+            .attendance-modal-content {
+                background: white;
+                border-radius: 16px;
+                box-shadow: 0 15px 40px rgba(0, 0, 0, 0.15);
+                width: 95%;
+                max-width: 700px; /* Increased from 500px */
+                padding: 40px; /* Increased padding */
+                text-align: center;
+                position: relative; /* For absolute positioning of close button */
+            }
+
+            .attendance-modal-header {
+                font-size: 2.2em; /* Increased font size */
+                font-weight: bold;
+                color: #2c3e50;
+                margin-bottom: 35px; /* Increased margin */
+            }
+
+            .attendance-input-container {
+                display: flex;
+                justify-content: space-between;
+                margin-bottom: 30px; /* Increased margin */
+            }
+
+            .attendance-input-group {
+                display: flex;
+                flex-direction: column;
+                align-items: center;
+                width: 30%;
+            }
+
+            .attendance-input-group label {
+                margin-bottom: 15px; /* Increased margin */
+                font-weight: bold;
+                color: #34495e;
+                font-size: 1.1em; /* Slightly larger label */
+            }
+
+            .attendance-input-wrapper {
+                display: flex;
+                align-items: center;
+                border: 1.5px solid #bdc3c7;
+                border-radius: 8px;
+                overflow: hidden;
+            }
+
+            .attendance-input-btn {
+                background: #f1f3f4;
+                border: none;
+                padding: 12px 18px; /* Increased padding */
+                font-size: 1.4em; /* Increased font size */
+                cursor: pointer;
+                transition: background 0.3s;
+            }
+
+            .attendance-input-btn:hover {
+                background: #e0e2e4;
+            }
+
+            .attendance-input-value {
+                width: 80px; /* Increased width */
+                text-align: center;
+                border: 0.5px solid #67656577;
+                font-size: 1.4em; /* Increased font size */
+                padding: 12px;
+                cursor: pointer;
+            }
+
+            .attendance-target-label {
+                font-weight: bold;
+                color: #34495e;
+                margin-bottom: 15px;
+                font-size: 1.1em;
+            }
+
+            .attendance-target-buttons {
+                display: flex;
+                flex-direction: column;
+                align-items: center;
+                margin-bottom: 30px; /* Increased margin */
+            }
+
+            .attendance-target-button-container {
+                display: flex;
+                gap: 15px; /* Increased gap */
+            }
+
+            .attendance-target-btn {
+                background: #f1f3f4;
+                border: 1.5px solid #bdc3c7;
+                border-radius: 8px;
+                padding: 12px 18px; /* Increased padding */
+                font-weight: bold;
+                font-size: 1.1em; /* Slightly larger font */
+                cursor: pointer;
+                transition: all 0.3s;
+            }
+
+            .attendance-target-btn.active {
+                background: #2672a5df;
+                color: white;
+            }
+
+            .attendance-current-percentage {
+                font-size: 1.8em; /* Increased font size */
+                color: #2c3e50;
+                margin-bottom: 25px; /* Increased margin */
+                font-weight: bold;
+            }
+
+            .attendance-info-text {
+                background: #d4d4d4;
+                padding: 20px; /* Increased padding */
+                border-radius: 10px;
+                color: #34495e;
+                font-size: 1.2em; /* Increased font size */
+            }
+
+            .attendance-modal-close {
+                position: absolute;
+                top: 15px;
+                right: 20px;
+                font-size: 40px; /* Increased size */
+                cursor: pointer;
+                color: #7f8c8d;
+                transition: color 0.3s ease;
+            }
+
+            .attendance-modal-close:hover {
+                color: #e74c3c;
+            }
+        </style>
+
+        <div id="attendanceCalculatorModal" class="attendance-modal-overlay">
+            <div class="attendance-modal-content">
+                <span
+                    class="attendance-modal-close"
+                    onclick="closeAttendanceCalculatorModal()"
+                    >&times;</span
+                >
+
+                <div
+                    id="attendanceModalHeading"
+                    class="attendance-modal-header"
+                >
+                    Course Name
+                </div>
+
+                <div class="attendance-input-container">
+                    <div class="attendance-input-group">
+                        <label>Present:</label>
+                        <div class="attendance-input-wrapper">
+                            <button
+                                class="attendance-input-btn"
+                                onclick="updateCount('presentClasses', -1)"
+                            >
+                                -
+                            </button>
+                            <input
+                                type="number"
+                                id="presentClasses"
+                                class="attendance-input-value"
+                                value="38"
+                                readonly
+                            />
+                            <button
+                                class="attendance-input-btn"
+                                onclick="updateCount('presentClasses', 1)"
+                            >
+                                +
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="attendance-input-group">
+                        <label>Absent:</label>
+                        <div class="attendance-input-wrapper">
+                            <button
+                                class="attendance-input-btn"
+                                onclick="updateCount('absentClasses', -1)"
+                            >
+                                -
+                            </button>
+                            <input
+                                type="number"
+                                id="absentClasses"
+                                class="attendance-input-value"
+                                value="7"
+                                readonly
+                            />
+                            <button
+                                class="attendance-input-btn"
+                                onclick="updateCount('absentClasses', 1)"
+                            >
+                                +
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="attendance-input-group">
+                        <label>Total:</label>
+                        <input
+                            type="number"
+                            id="totalClasses"
+                            class="attendance-input-value"
+                            value="45"
+                            readonly
+                        />
+                    </div>
+                </div>
+
+                <div class="attendance-target-buttons">
+                    <div class="attendance-target-label">
+                        Target Percentage:
+                    </div>
+                    <div class="attendance-target-button-container">
+                        <button
+                            class="attendance-target-btn"
+                            onclick="setTargetPercentage(60)"
+                        >
+                            60%
+                        </button>
+                        <button
+                            class="attendance-target-btn"
+                            onclick="setTargetPercentage(65)"
+                        >
+                            65%
+                        </button>
+                        <button
+                            class="attendance-target-btn"
+                            onclick="setTargetPercentage(70)"
+                        >
+                            70%
+                        </button>
+                        <button
+                            class="attendance-target-btn active"
+                            onclick="setTargetPercentage(75)"
+                        >
+                            75%
+                        </button>
+                    </div>
+                </div>
+
+                <div
+                    id="attendanceCurrentPercentage"
+                    class="attendance-current-percentage"
+                >
+                    Current Attendance: 84.44%
+                </div>
+
+                <div id="attendanceInfoText" class="attendance-info-text">
+                    5 lectures can be missed while maintaining 75% attendance.
+                </div>
+            </div>
+        </div>
+
+        <script>
+            let currentTarget = 75;
+            let presentClasses = 38;
+            let absentClasses = 7;
+            let totalClasses = 45;
+
+            function updateCount(inputId, change) {
+                const input = document.getElementById(inputId);
+                let currentValue = parseInt(input.value);
+
+                // Prevent negative values
+                if (currentValue + change >= 0) {
+                    currentValue += change;
+                    input.value = currentValue;
+
+                    // Update based on input
+                    if (inputId === "presentClasses") {
+                        presentClasses = currentValue;
+                    } else if (inputId === "absentClasses") {
+                        absentClasses = currentValue;
+                    }
+
+                    // Recalculate total
+                    totalClasses = presentClasses + absentClasses;
+                    document.getElementById("totalClasses").value =
+                        totalClasses;
+
+                    // Recalculate and update display
+                    calculateAttendance();
+                }
+            }
+
+            function setTargetPercentage(percentage) {
+                // Remove active from all buttons
+                document
+                    .querySelectorAll(".attendance-target-btn")
+                    .forEach((btn) => {
+                        btn.classList.remove("active");
+                    });
+
+                // Add active to selected button
+                document
+                    .querySelector(
+                        `.attendance-target-btn:nth-child(${percentage / 5 - 11})`,
+                    )
+                    .classList.add("active");
+
+                currentTarget = percentage;
+                calculateAttendance();
+            }
+
+            function calculateAttendance() {
+                const currentPercentage = (presentClasses / totalClasses) * 100;
+                const targetPercentage = currentTarget / 100;
+
+                // Update current percentage display
+                document.getElementById(
+                    "attendanceCurrentPercentage",
+                ).textContent =
+                    `Current Attendance: ${currentPercentage.toFixed(2)}%`;
+
+                // Calculate remaining lectures that can be missed
+                if (currentPercentage >= targetPercentage * 100) {
+                    const maxMissedClasses = Math.floor(
+                        (presentClasses - targetPercentage * totalClasses) /
+                            targetPercentage,
+                    );
+
+                    document.getElementById("attendanceInfoText").innerHTML =
+                        `<span style="color: green; font-size: 20px;"><b>${maxMissedClasses}</b> lectures can be missed</span>`;
+                } else {
+                    const requiredClasses = Math.ceil(
+                        (targetPercentage * totalClasses - presentClasses) /
+                            (1 - targetPercentage),
+                    );
+
+                    document.getElementById("attendanceInfoText").innerHTML =
+                        `<span style="color: red;font-size: 20px;"><b>${requiredClasses}</b> more lectures needed</span>`;
+                }
+            }
+
+            function attendanceCalculatorModal(courseName) {
+                document.getElementById("attendanceModalHeading").textContent =
+                    courseName;
+
+                // Fetch current values from table (keeping original logic)
+                const rows = document.querySelectorAll(
+                    ".animated-table tbody tr",
+                );
+                for (let row of rows) {
+                    const courseCell = row.querySelector("td:nth-child(2)");
+                    if (
+                        courseCell &&
+                        courseCell.textContent.trim().toLowerCase() ===
+                            courseName.trim().toLowerCase()
+                    ) {
+                        presentClasses = parseInt(
+                            row.querySelector("td:nth-child(3)").textContent,
+                        );
+                        absentClasses = parseInt(
+                            row.querySelector("td:nth-child(4)").textContent,
+                        );
+                        totalClasses = parseInt(
+                            row.querySelector("td:nth-child(5)").textContent,
+                        );
+                        break;
+                    }
+                }
+
+                // Update input values and recalculate
+                document.getElementById("presentClasses").value =
+                    presentClasses;
+                document.getElementById("absentClasses").value = absentClasses;
+                document.getElementById("totalClasses").value = totalClasses;
+
+                calculateAttendance(); // Automatically calculate
+                document.getElementById(
+                    "attendanceCalculatorModal",
+                ).style.display = "flex";
+            }
+
+            function closeAttendanceCalculatorModal() {
+                document.getElementById(
+                    "attendanceCalculatorModal",
+                ).style.display = "none";
+            }
+
+            // Close modal if clicking outside
+            window.addEventListener("click", function (event) {
+                const modal = document.getElementById(
+                    "attendanceCalculatorModal",
+                );
+                if (event.target == modal) {
+                    modal.style.display = "none";
+                }
+            });
+        </script>
+    </body>
+</html>
