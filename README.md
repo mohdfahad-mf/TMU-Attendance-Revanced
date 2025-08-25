@@ -88,4 +88,3 @@ This project is a web application designed to scrape, display, and analyze stude
 -   `templates/attendance.html`: The main HTML template that displays the attendance dashboard, detailed view modals, and the attendance calculator.
 -   `attendance.db`: An SQLite database that stores the summarized attendance data for each course.
 -   `detailed_attendance.db`: An SQLite database that stores the detailed, day-wise attendance records for every course.
--   `credentials.db`: An SQLite database used to cache the user's login credentials.
